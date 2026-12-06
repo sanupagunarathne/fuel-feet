@@ -2,9 +2,10 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link, NavLink, Route, Routes, useLocation, useSearchParams } from 'react-router';
 import {
-  ChartColumnIncreasing, ChevronRight, ClipboardList, FlaskConical, Fuel, LayoutDashboard,
+  ChartColumnIncreasing, ChevronRight, ClipboardList, FlaskConical, LayoutDashboard,
   Menu, ReceiptText, Settings, Truck, UsersRound, Wallet, X,
 } from 'lucide-react';
+import { Brand, brandName } from './components/Brand';
 import { ConnectionStatus } from './components/ConnectionStatus';
 import { Modal } from './components/Modal';
 import { PeriodPicker } from './components/PeriodPicker';
@@ -36,15 +37,6 @@ const sections = [
 ] as const;
 
 const recordPages: RecordPage[] = ['vehicles', 'trips', 'employees', 'salaries', 'expenses', 'reports'];
-
-function Brand() {
-  return (
-    <span className="brand">
-      <span className="brand-mark"><Fuel size={19} aria-hidden="true" /></span>
-      <span>Fuel Feet</span>
-    </span>
-  );
-}
 
 function Navigation({ search, onNavigate }: { search: string; onNavigate?: () => void }) {
   return (
@@ -83,7 +75,7 @@ export function App({ account, token }: { account?: ReactNode; token?: string })
   }, []);
 
   useEffect(() => {
-    document.title = `${label} | Fuel Feet`;
+    document.title = `${label} | ${brandName}`;
   }, [label]);
 
   return (
