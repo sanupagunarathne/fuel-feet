@@ -23,9 +23,12 @@ export function Modal({ open, onClose, label, drawer = false, children }: {
       ref={dialogRef}
       aria-label={label}
       className={drawer ? 'dialog dialog--drawer' : 'dialog'}
-      onClose={onClose}
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
       onClick={(event) => {
-        if (event.target === event.currentTarget) event.currentTarget.close();
+        if (event.target === event.currentTarget) onClose();
       }}
     >
       <div className="dialog-content">{children}</div>
