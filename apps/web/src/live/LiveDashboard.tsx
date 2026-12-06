@@ -26,7 +26,7 @@ export function LiveDashboard({ period }: { period: string }) {
   const [vehicleId, setVehicleId] = useState('');
   const vehicles = useFleetQuery<Entity[]>('/vehicles?limit=200');
   const summary = useFleetQuery<Summary>(scope('/dashboard/summary', { month: period, vehicleId }));
-  const colors = ['var(--chart-maintenance)', 'var(--chart-repairs)', 'var(--chart-tolls)', 'var(--chart-fuel, #8b5cf6)'];
+  const colors = ['var(--chart-maintenance)', 'var(--chart-repairs)', 'var(--chart-tolls)', 'var(--chart-fuel)'];
   return <div className="dashboard-grid">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <Filter label="Vehicle" value={vehicleId} options={(vehicles.data ?? []).map((row) => ({ value: row.id, label: String(row.registration) }))} onChange={setVehicleId} />

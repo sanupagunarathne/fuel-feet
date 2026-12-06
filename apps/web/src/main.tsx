@@ -19,7 +19,7 @@ createRoot(root).render(
   <StrictMode>
     <QueryClientProvider client={new QueryClient()}>
       <BrowserRouter>
-        <Suspense fallback={<main className="auth-screen"><p role="status">Loading Fuel Feet…</p></main>}>
+        <Suspense fallback={<main className="auth-screen"><p role="status">Loading MNR Enterprises…</p></main>}>
           <AuthGate>{(account, token) => <App account={account} token={token} />}</AuthGate>
         </Suspense>
       </BrowserRouter>

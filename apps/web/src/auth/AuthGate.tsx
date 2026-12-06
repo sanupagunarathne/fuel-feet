@@ -5,7 +5,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { createClient } from '@supabase/supabase-js';
 import type { Session } from '@supabase/supabase-js';
 import { adminProfileSchema, apiErrorResponseSchema } from '@fuel-feet/shared';
-import { Fuel } from 'lucide-react';
+import { Brand, brandName } from '../components/Brand';
 import { Button, Feedback } from '../components/ui';
 import { SignInForm, MfaForm } from './AuthForms';
 
@@ -39,10 +39,14 @@ async function verifyAccess(token: string, signal: AbortSignal): Promise<Access>
 }
 
 function AuthScreen({ title, children }: { title: string; children: ReactNode }) {
+  useEffect(() => {
+    document.title = `${title} | ${brandName}`;
+  }, [title]);
+
   return (
     <main className="auth-screen">
       <section className="panel auth-panel">
-        <div className="brand"><span className="brand-mark"><Fuel size={19} aria-hidden="true" /></span>Fuel Feet</div>
+        <Brand />
         <h1>{title}</h1>
         {children}
       </section>
