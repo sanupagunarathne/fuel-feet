@@ -51,6 +51,15 @@ function Navigation({ search, onNavigate }: { search: string; onNavigate?: () =>
   );
 }
 
+function SidebarFooter() {
+  return (
+    <div className="sidebar-footer">
+      <strong>Fleet workspace</strong>
+      <div className="sidebar-footer-row"><span className="sidebar-pulse" aria-hidden="true" /> LKR · Asia/Colombo</div>
+    </div>
+  );
+}
+
 export function App({ account, token }: { account?: ReactNode; token?: string }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [params, setParams] = useSearchParams();
@@ -84,14 +93,18 @@ export function App({ account, token }: { account?: ReactNode; token?: string })
       <a className="skip-link" href="#main">Skip to content</a>
       <aside className="desktop-sidebar">
         <div className="sidebar-top"><Brand /></div>
+        <p className="sidebar-section" aria-hidden="true">Workspace</p>
         <Navigation search={navigationSearch} />
+        <SidebarFooter />
       </aside>
       <Modal open={menuOpen} onClose={closeMenu} label="Navigation" drawer>
         <div className="sidebar-top">
           <Brand />
           <Button variant="icon" aria-label="Close navigation" onClick={closeMenu}><X size={20} aria-hidden="true" /></Button>
         </div>
+        <p className="sidebar-section" aria-hidden="true">Workspace</p>
         <Navigation search={navigationSearch} onNavigate={closeMenu} />
+        <SidebarFooter />
       </Modal>
       <div className="workspace">
         <header className="top-bar">
@@ -110,6 +123,7 @@ export function App({ account, token }: { account?: ReactNode; token?: string })
         <main id="main" tabIndex={-1} className="main-content">
           <div className="page-header">
             <div>
+              <p className="page-eyebrow" aria-hidden="true">{section?.path === '/' ? 'Overview' : section ? 'Fleet operations' : 'Workspace'}</p>
               <h1>{label}</h1>
               {section?.path === '/' && <p>Fleet finances and trip activity</p>}
             </div>
