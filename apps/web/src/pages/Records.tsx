@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { DataTable } from '../components/DataTable';
 import type { TableColumn } from '../components/DataTable';
-import { SearchField, StatusBadge } from '../components/ui';
+import { CrewCell, SearchField, StatusBadge } from '../components/ui';
 import { demoEmployees, demoExpenses, demoPeriod, demoSalaries, demoSnapshots, demoTrips, demoVehicles } from '../demo/fixtures';
 import { dateLabel, lkr } from '../lib/format';
 import { periodLabel } from '../lib/period';
@@ -28,6 +28,14 @@ export const tripColumns: TableColumn<Trip>[] = [
   { key: 'route', label: 'Route', cell: (row) => row.route },
   { key: 'amount', label: 'Revenue', cell: (row) => lkr(row.amount), align: 'right' },
   { key: 'status', label: 'Status', cell: (row) => recordStatus(row.status) },
+];
+
+// Crew earnings are shown only on the trip sheets page, so the dashboard summary stays compact.
+const tripCrewColumns: TableColumn<Trip>[] = [
+  ...tripColumns.slice(0, -2),
+  { key: 'driver', label: 'Driver · earnings', cell: (row) => <CrewCell name={row.driver} earnings={row.driverEarnings} /> },
+  { key: 'conductor', label: 'Conductor · earnings', cell: (row) => <CrewCell name={row.conductor} earnings={row.conductorEarnings} /> },
+  ...tripColumns.slice(-2),
 ];
 
 const vehicleColumns: TableColumn<Vehicle>[] = [
@@ -102,8 +110,8 @@ export function Records({ page, period }: { page: RecordPage; period: string }) 
       return <RecordsTable label="Crew directory" rows={demoEmployees} columns={employeeColumns}
         search={(row) => `${row.id} ${row.name} ${row.role}`} />;
     case 'trips':
-      return <RecordsTable label="Trip sheets" rows={hasRows ? demoTrips : []} columns={tripColumns}
-        search={(row) => `${row.id} ${row.vehicle} ${row.route} ${row.status}`} />;
+      return <RecordsTable label="Trip sheets" rows={hasRows ? demoTrips : []} columns={tripCrewColumns}
+        search={(row) => `${row.id} ${row.vehicle} ${row.route} ${row.driver} ${row.conductor} ${row.status}`} />;
     case 'salaries':
       return <RecordsTable label="Employee balances" rows={hasRows ? demoSalaries : []} columns={salaryColumns}
         search={(row) => `${row.name} ${row.status}`} />;

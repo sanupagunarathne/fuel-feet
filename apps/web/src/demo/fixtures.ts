@@ -28,10 +28,14 @@ export const demoSnapshots = samples.map((sample, index) => ({
 }));
 
 export const demoTrips = [
-  { id: 'TS-1048', day: '22', vehicle: 'WP LL-4582', route: 'Kolonnawa → Kandy', amount: '8500000', status: 'Confirmed' as const },
-  { id: 'TS-1047', day: '20', vehicle: 'WP LK-2190', route: 'Muthurajawela → Galle', amount: '7250000', status: 'Confirmed' as const },
-  { id: 'TS-1046', day: '19', vehicle: 'CP LD-7824', route: 'Kolonnawa → Kurunegala', amount: '6400000', status: 'Confirmed' as const },
-  { id: 'TS-1045', day: '18', vehicle: 'WP LL-4582', route: 'Kolonnawa → Negombo', amount: '4500000', status: 'Draft' as const },
+  { id: 'TS-1048', day: '22', vehicle: 'WP LL-4582', route: 'Kolonnawa → Kandy', amount: '8500000', status: 'Confirmed' as const,
+    driver: 'Sample Driver A', driverEarnings: '540000', conductor: 'Sample Conductor A', conductorEarnings: '480000' },
+  { id: 'TS-1047', day: '20', vehicle: 'WP LK-2190', route: 'Muthurajawela → Galle', amount: '7250000', status: 'Confirmed' as const,
+    driver: 'Sample Driver B', driverEarnings: '562500', conductor: 'Sample Conductor B', conductorEarnings: '500000' },
+  { id: 'TS-1046', day: '19', vehicle: 'CP LD-7824', route: 'Kolonnawa → Kurunegala', amount: '6400000', status: 'Confirmed' as const,
+    driver: 'Sample Driver A', driverEarnings: '427500', conductor: 'Sample Conductor A', conductorEarnings: '380000' },
+  { id: 'TS-1045', day: '18', vehicle: 'WP LL-4582', route: 'Kolonnawa → Negombo', amount: '4500000', status: 'Draft' as const,
+    driver: 'Sample Driver A', driverEarnings: null, conductor: 'Sample Conductor A', conductorEarnings: null },
 ];
 
 export const demoVehicles = [

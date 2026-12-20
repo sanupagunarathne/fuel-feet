@@ -1,4 +1,5 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import { lkr } from '../lib/format';
 import { AlertCircle, CircleHelp, LoaderCircle, Search } from 'lucide-react';
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -7,6 +8,16 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 
 export function Button({ variant = 'secondary', type = 'button', className = '', ...props }: ButtonProps) {
   return <button type={type} {...props} className={`button button--${variant} ${className}`} />;
+}
+
+/** Crew member with the earnings saved on a confirmed trip, or a dash before confirmation. */
+export function CrewCell({ name, earnings }: { name?: string | null; earnings?: string | null }) {
+  return (
+    <span className="crew-cell">
+      <span>{name ?? '—'}</span>
+      <span className="crew-amount">{earnings ? lkr(earnings) : '—'}</span>
+    </span>
+  );
 }
 
 export function StatusBadge({ children, tone = 'neutral' }: {

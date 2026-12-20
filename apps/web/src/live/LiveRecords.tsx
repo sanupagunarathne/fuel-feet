@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { DataTable } from '../components/DataTable';
 import type { TableColumn } from '../components/DataTable';
-import { Button, SearchField, StatusBadge } from '../components/ui';
+import { Button, CrewCell, SearchField, StatusBadge } from '../components/ui';
 import { dateLabel, lkr } from '../lib/format';
 import { FleetToken, fleetRequest, scope, useFleetMutation, useFleetQuery } from './client';
 import { EditDialog, EditorForm, QueryResult } from './components';
@@ -89,13 +89,21 @@ export function LiveRecords({ page, period }: { page: EntityPage; period: string
     cell: (row) => vehicleChoices.find((option) => option.value === row.vehicleId)?.label ?? '—' };
   const moneyColumn = (key: string, title: string): TableColumn<Entity> => ({ key, label: title,
     cell: (row) => key === 'revenueCents' && row.status === 'DRAFT' ? '—' : lkr(String(row[key])), align: 'right' });
+  // Earnings are saved at confirmation; drafts and voided trips have none, so the server sends null.
+  const crewColumn = (role: 'driver' | 'conductor', title: string): TableColumn<Entity> => ({ key: role, label: `${title} · earnings`,
+    cell: (row) => {
+      const earnings = row[`${role}EarningsCents`];
+      return <CrewCell name={row[`${role}Name`] as string | null} earnings={typeof earnings === 'string' ? earnings : null} />;
+    } });
   const dateColumn = (key: string): TableColumn<Entity> => ({ key, label: 'Date', cell: (row) => dateLabel(String(row[key])) });
   const columns: Record<EntityPage, TableColumn<Entity>[]> = {
     vehicles: [listColumn('registration', 'Registration'), listColumn('nickname', 'Vehicle name'), listColumn('model', 'Model'), statusColumn],
     employees: [{ key: 'fullName', label: 'Employee', cell: employeeLabel },
       { key: 'role', label: 'Role', cell: (r) => label(String(r.role)) }, statusColumn],
     trips: [listColumn('reference', 'Trip sheet'), dateColumn('tripDate'), vehicleName,
-      { key: 'distance', label: 'Loaded distance', cell: (row) => row.loadedDistanceKm ? `${Number(row.loadedDistanceKm)} km` : '—' }, moneyColumn('revenueCents', 'Revenue'), statusColumn],
+      { key: 'distance', label: 'Loaded distance', cell: (row) => row.loadedDistanceKm ? `${Number(row.loadedDistanceKm)} km` : '—' },
+      crewColumn('driver', 'Driver'), crewColumn('conductor', 'Conductor'),
+      moneyColumn('revenueCents', 'Revenue'), statusColumn],
     expenses: [{ key: 'category', label: 'Category', cell: (row) => <>
       {label(String(row.category))}
       {row.category === 'FUEL' && row.fuelLitres != null && row.fuelPriceCentsPerLitre != null && (

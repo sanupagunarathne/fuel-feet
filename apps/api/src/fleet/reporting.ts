@@ -8,6 +8,7 @@ import type { Transaction } from './common.js';
 import type { Database } from './common.js';
 import { carryAdvances } from './advances.js';
 import { renderExport } from './exports.js';
+import { tripCrew } from './trips.js';
 
 type Scope = z.infer<typeof filterQuery>;
 type Range = ReturnType<typeof period>;
@@ -205,9 +206,21 @@ async function report(db: Reader, kind: ReportKind, q: Scope & { category?: type
         .innerJoin(vehicles, eq(vehicles.id, tripSheets.vehicleId)).where(and(tripFilter(range, q), eq(tripSheets.status, 'CONFIRMED')))
         .orderBy(desc(tripSheets.tripDate), asc(tripSheets.id)).limit(maxDetails + 1);
       if (data.length > maxDetails) invalid('Narrow the report period to export up to 5,000 rows.');
+      const crew = await tripCrew(db, data.map(({ trip }) => trip));
+      const totals = { driver: 0n, conductor: 0n, revenue: 0n };
+      const rows: Amount[][] = data.map(({ trip, registration }) => {
+        const entry = crew.get(trip.id);
+        totals.driver += entry?.driverEarningsCents ?? 0n;
+        totals.conductor += entry?.conductorEarningsCents ?? 0n;
+        totals.revenue += trip.revenueCents;
+        return [trip.reference, trip.tripDate, registration, trip.origin ?? '—', trip.destination ?? '—', trip.loadedDistanceKm ?? '—', trip.iocTariff ?? '—',
+          entry?.driverName ?? '—', moneyValue(entry?.driverEarningsCents ?? null), entry?.conductorName ?? '—', moneyValue(entry?.conductorEarningsCents ?? null),
+          trip.revenueCents.toString()];
+      });
+      if (rows.length) rows.push(['Total', '—', '—', '—', '—', '—', '—', '—', totals.driver.toString(), '—', totals.conductor.toString(), totals.revenue.toString()]);
       return { ...base, title: 'Confirmed trip history', columns: [{ label: 'Trip sheet' }, date('Date'), { label: 'Vehicle' },
-        { label: 'Origin' }, { label: 'Destination' }, { label: 'Loaded km' }, { label: 'IOC tariff' }, money('Revenue')],
-      rows: data.map(({ trip, registration }) => [trip.reference, trip.tripDate, registration, trip.origin ?? '—', trip.destination ?? '—', trip.loadedDistanceKm ?? '—', trip.iocTariff ?? '—', trip.revenueCents.toString()]) };
+        { label: 'Origin' }, { label: 'Destination' }, { label: 'Loaded km' }, { label: 'IOC tariff' },
+        { label: 'Driver' }, money('Driver earnings'), { label: 'Conductor' }, money('Conductor earnings'), money('Revenue')], rows };
     }
     case 'vehicle-expenses': {
       const data = await db.select({ expense: vehicleExpenses, registration: vehicles.registration }).from(vehicleExpenses)
