@@ -90,7 +90,7 @@ async function salaries(db: Reader, q: Scope, range: Range) {
     .groupBy(salaryPayments.employeeId, salaryPayments.advance) : [];
   const earlierAdvances = withPayments ? await db.select({ employeeId: salaryPayments.employeeId,
     month: salaryPayments.earningsMonth, amount: total(salaryPayments.amountCents) }).from(salaryPayments)
-    .where(and(eq(salaryPayments.status, 'RECORDED'), eq(salaryPayments.advance, true),
+    .where(and(eq(salaryPayments.status, 'RECORDED'),
       lt(salaryPayments.earningsMonth, range.from), employeeScope))
     .groupBy(salaryPayments.employeeId, salaryPayments.earningsMonth).orderBy(asc(salaryPayments.earningsMonth)) : [];
   const earliest = earlierAdvances[0]?.month;
@@ -113,11 +113,11 @@ async function salaries(db: Reader, q: Scope, range: Range) {
     const applied = withPayments ? payments.get(row.id) ?? 0n : null;
     const advance = withPayments ? advances.get(row.id) ?? 0n : null;
     const carriedIn = withPayments ? broughtForward.get(row.id) ?? 0n : null;
-    const afterAdvances = earned - (advance ?? 0n) - (carriedIn ?? 0n);
-    const carriedOut = withPayments ? (afterAdvances < 0n ? -afterAdvances : 0n) : null;
-    const balance = applied === null ? null : (afterAdvances < 0n ? 0n : afterAdvances) - applied;
-    const status = balance === null ? '—' : carriedOut && carriedOut > 0n ? 'Advance carried'
-      : balance < 0n ? 'Credit' : balance === 0n ? 'Settled' : balance === earned ? 'Unpaid' : 'Partial';
+    const remaining = earned - (advance ?? 0n) - (carriedIn ?? 0n) - (applied ?? 0n);
+    const carriedOut = withPayments ? (remaining < 0n ? -remaining : 0n) : null;
+    const balance = applied === null ? null : remaining < 0n ? 0n : remaining;
+    const status = balance === null ? '—' : carriedOut && carriedOut > 0n ? 'Credit carried'
+      : balance === 0n ? 'Settled' : balance === earned ? 'Unpaid' : 'Partial';
     return { ...row, earned, applied, advance, carriedIn, carriedOut, balance, status, trips: entitlements.get(row.id)?.trips ?? 0 };
   });
 }
@@ -179,9 +179,9 @@ async function report(db: Reader, kind: ReportKind, q: Scope & { category?: type
         ...details.payments.map((payment) => [payment.advance ? (payment.status === 'REVERSED' ? 'Advance reversed' : 'Advance') : label(payment.status), payment.paidOn, payment.reference ?? '—',
           '—', '—', '—', '—', payment.amountCents.toString()]),
         ['Total', '—', '—', '—', '—', '—', moneyValue(details.summary?.earned ?? 0n), moneyValue(details.summary?.applied ?? null)],
-        ['Advance brought forward', '—', '—', '—', '—', '—', '—', moneyValue(details.summary?.carriedIn ?? null)],
+        ['Advance/credit brought forward', '—', '—', '—', '—', '—', '—', moneyValue(details.summary?.carriedIn ?? null)],
         ['New advances', '—', '—', '—', '—', '—', '—', moneyValue(details.summary?.advance ?? null)],
-        ['Advance carried forward', '—', '—', '—', '—', '—', '—', moneyValue(details.summary?.carriedOut ?? null)],
+        ['Credit carried forward', '—', '—', '—', '—', '—', '—', moneyValue(details.summary?.carriedOut ?? null)],
         ['Balance', '—', '—', '—', '—', '—', '—', moneyValue(details.summary?.balance ?? null)],
       ];
       return { ...base, title: `Salary statement · ${employee.name}`, columns: [
@@ -275,7 +275,7 @@ export function reportRoutes(router: Router, db: Database) {
 
   router.get('/salaries', async (req, res) => {
     const q = filterQuery.extend({ role: z.enum(['DRIVER', 'CONDUCTOR']).optional(),
-      status: z.enum(['Credit', 'Settled', 'Unpaid', 'Partial', 'Advance carried']).optional() }).parse(req.query);
+      status: z.enum(['Settled', 'Unpaid', 'Partial', 'Credit carried']).optional() }).parse(req.query);
     if (q.status && q.vehicleId) invalid('Payment status is available for the full employee month.');
     const data = await db.transaction((tx) => salaries(tx, q, period(q, true)), { isolationLevel: 'repeatable read', accessMode: 'read only' });
     send(res, data.filter((row) => (!q.role || row.role === q.role) && (!q.status || row.status === q.status)));

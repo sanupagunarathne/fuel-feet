@@ -26,4 +26,13 @@ describe('advance carry-forward', () => {
     expect(carryAdvances([row('2026-06-01', '300000'), april], advances).get(employeeId)).toBe(200_000n);
     expect(carryAdvances([april, row('2026-06-01', '800000')], advances).get(employeeId)).toBe(0n);
   });
+
+  it('carries salary overpaid beyond earnings and recovers it by paying less', () => {
+    const employeeId = 'conductor';
+    const row = (month: string, amount: string) => ({ employeeId, month, amount });
+    const paid = [row('2026-11-01', '4000000'), row('2026-11-01', '9000000')];
+    expect(carryAdvances([row('2026-11-01', '9000000')], paid).get(employeeId)).toBe(4_000_000n);
+    expect(carryAdvances([row('2026-11-01', '9000000'), row('2026-12-01', '8500000')],
+      [...paid, row('2026-12-01', '7500000')]).get(employeeId)).toBe(3_000_000n);
+  });
 });

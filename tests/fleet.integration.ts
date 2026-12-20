@@ -109,8 +109,10 @@ test('authenticated transactions, reports, exports and private document lifecycl
     const payment = { employeeId: driver.id, paidOn: '2026-05-05', earningsMonth: '2026-04', amount: '7600.00' };
     const payId = (await post('/salary-payments', payment).expect(201)).body.id;
     const balances = await get(`/salaries?month=2026-04&employeeId=${driver.id}`).expect(200);
-    assert.equal(balances.body[0].balance, '-85000');
-    assert.equal(balances.body[0].status, 'Credit');
+    assert.equal(balances.body[0].balance, '0');
+    assert.equal(balances.body[0].carriedOut, '85000');
+    assert.equal(balances.body[0].status, 'Credit carried');
+    assert.equal((await get(`/salaries?month=2026-05&employeeId=${driver.id}`).expect(200)).body[0].carriedIn, '85000');
     await post(`/salary-payments/${payId}/reverse`, { reason: 'Bank transfer reversed' }).expect(200);
     const advance = { employeeId: driver.id, paidOn: '2026-04-30', earningsMonth: '2026-04', amount: '9000.00', advance: true };
     await post('/salary-payments', { ...advance, earningsMonth: '2026-05' }).expect(422);
@@ -124,7 +126,7 @@ test('authenticated transactions, reports, exports and private document lifecycl
     assert.equal(maySalary.balance, '275000');
     const statement = (await get(`/reports/employee-statement?month=2026-05&employeeId=${driver.id}`).expect(200)).body;
     assert.ok(statement.rows.every((row: unknown[]) => row.length === statement.columns.length));
-    assert.equal(statement.rows.find((row: string[]) => row[0] === 'Advance brought forward').at(-1), '225000');
+    assert.equal(statement.rows.find((row: string[]) => row[0] === 'Advance/credit brought forward').at(-1), '225000');
     assert.equal((await get(`/dashboard/summary?month=2026-04&vehicleId=${vehicleId}`).expect(200)).body.totals.profit, '3575000');
     await post(`/salary-payments/${advanceId}/reverse`, { reason: 'Reverse duplicate receipt' }).expect(200);
     assert.equal((await get(`/salaries?month=2026-05&employeeId=${driver.id}`).expect(200)).body[0].carriedIn, '0');
