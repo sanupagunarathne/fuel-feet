@@ -17,7 +17,7 @@ type Report = { title: string; company: string; range: { from: string; toExclusi
 const options = [
   { value: 'fleet-profit', label: 'Fleet operating statement' }, { value: 'vehicle-profit', label: 'Vehicle operating statement' },
   { value: 'employee-earnings', label: 'Employee earnings' }, { value: 'salary-payments', label: 'Salary payments' },
-  { value: 'vehicle-trips', label: 'Trip history' }, { value: 'vehicle-expenses', label: 'Vehicle expenses' },
+  { value: 'vehicle-trips', label: 'Trip history and crew earnings' }, { value: 'vehicle-expenses', label: 'Vehicle expenses' },
   { value: 'expense-breakdown', label: 'Expense breakdown' },
 ];
 
@@ -81,7 +81,7 @@ export function LiveReports({ period }: { period: string }) {
           cell: (row) => {
             const value = String(row.cells[index] ?? '—');
             if (column.kind === 'money' && /^-?\d+$/.test(value)) return lkr(value);
-            return column.kind === 'date' ? dateLabel(value) : value;
+            return column.kind === 'date' && value !== '—' ? dateLabel(value) : value;
           },
         }));
         return <DataTable rows={rows} columns={columns} label={data.title} />;

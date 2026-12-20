@@ -145,6 +145,33 @@ test('authenticated transactions, reports, exports and private document lifecycl
     await workbook.xlsx.read(Readable.from([xlsx.body]));
     assert.equal(workbook.worksheets[0]?.getCell(6, 12).value, 35750);
 
+    const aprilTrips = (await get(`/trips?month=2026-04`).expect(200)).body as Record<string, unknown>[];
+    const confirmedTrip = aprilTrips.find((row) => row.id === tripId);
+    assert.equal(confirmedTrip?.driverName, 'Test driver with updated profile');
+    assert.equal(confirmedTrip?.conductorName, 'Test conductor');
+    assert.equal(confirmedTrip?.driverEarningsCents, '675000');
+    assert.equal(confirmedTrip?.conductorEarningsCents, '600000');
+    const draftTrip = aprilTrips.find((row) => row.reference === 'OTHER-001');
+    assert.equal(draftTrip?.driverName, 'Test driver with updated profile');
+    assert.equal(draftTrip?.driverEarningsCents, null);
+    assert.equal(draftTrip?.conductorEarningsCents, null);
+    const tripReport = `/reports/vehicle-trips?month=2026-04&vehicleId=${vehicleId}`;
+    const history = (await get(tripReport).expect(200)).body;
+    const column = (name: string) => history.columns.findIndex((entry: { label: string }) => entry.label === name);
+    assert.ok(history.rows.every((row: unknown[]) => row.length === history.columns.length));
+    const historyRow = history.rows.find((row: string[]) => row[0] === 'APR-1002');
+    assert.equal(historyRow[column('Driver')], 'Test driver with updated profile');
+    assert.equal(historyRow[column('Driver earnings')], '675000');
+    assert.equal(historyRow[column('Conductor')], 'Test conductor');
+    assert.equal(historyRow[column('Conductor earnings')], '600000');
+    assert.deepEqual([history.rows.at(-1)[0], history.rows.at(-1)[column('Driver earnings')], history.rows.at(-1)[column('Conductor earnings')]],
+      ['Total', '675000', '600000']);
+    const historyPdf = await get(tripReport + '&format=pdf').buffer(true).parse(binaryParser).expect(200);
+    assert.equal(historyPdf.body.subarray(0, 5).toString(), '%PDF-');
+    const historyBook = new ExcelJS.Workbook();
+    await historyBook.xlsx.read(Readable.from([(await get(tripReport + '&format=xlsx').buffer(true).parse(binaryParser).expect(200)).body]));
+    assert.equal(historyBook.worksheets[0]?.getCell(5, column('Driver earnings') + 1).value, 6750);
+
     const attachmentPath = `/trips/${tripId}/attachments`;
     const upload = (data: Buffer, path = attachmentPath) => api.post('/api' + path).set('Authorization', auth)
       .set('Idempotency-Key', randomUUID()).attach('file', data, { filename: 'test.pdf', contentType: 'application/pdf' });
@@ -224,6 +251,10 @@ test('authenticated transactions, reports, exports and private document lifecycl
     await post(`/expenses/${recordedFuel.id}/void`, { version: 2, reason: 'Void fuel test record' }).expect(200);
 
     await post(`/trips/${tripId}/void`, { version: 3, reason: 'Duplicate source trip' }).expect(200);
+    const voided = ((await get(`/trips?month=2026-04`).expect(200)).body as Record<string, unknown>[]).find((row) => row.id === tripId);
+    assert.equal(voided?.driverEarningsCents, null);
+    assert.ok(!(await get(`/reports/vehicle-trips?month=2026-04&vehicleId=${vehicleId}`).expect(200)).body.rows
+      .some((row: string[]) => row[0] === 'APR-1002'));
     const after = (await get(`/dashboard/summary?month=2026-04&vehicleId=${vehicleId}`).expect(200)).body;
     assert.equal(after.totals.profit, '-100000');
     const audit = (await get('/audit?limit=200').expect(200)).body as { entityId: string; operation: string }[];

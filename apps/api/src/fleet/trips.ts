@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { and, asc, desc, eq, gt, isNull, lte, or } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, inArray, isNull, lte, or } from 'drizzle-orm';
 import { z } from 'zod';
 import { legacyTripInput, reasonInput, tripInput, versionInput } from '@fuel-feet/shared';
 import { documentAttachments, employees, tripEarnings, tripSheets, vehicleCrewAssignments, vehicleExpenses, vehicles } from '../db/schema.js';
@@ -120,6 +120,38 @@ function rupees(cents: bigint) {
   return cents.toString().padStart(3, '0').replace(/(\d{2})$/, '.$1');
 }
 
+export type TripCrew = {
+  driverName: string | null; conductorName: string | null;
+  driverEarningsCents: bigint | null; conductorEarningsCents: bigint | null;
+};
+
+/**
+ * Crew names and the earnings snapshots stored when each trip was confirmed.
+ * Earnings are returned only for confirmed trips: drafts have no snapshot yet,
+ * and voided trips are excluded from current figures.
+ */
+export async function tripCrew(db: Database | Transaction, trips: Pick<Trip, 'id' | 'status' | 'driverId' | 'conductorId'>[]) {
+  const tripIds = trips.map((trip) => trip.id);
+  const employeeIds = [...new Set(trips.flatMap((trip) => [trip.driverId, trip.conductorId]).filter((value) => value !== null))];
+  const [snapshots, people] = await Promise.all([
+    tripIds.length ? db.select({ tripId: tripEarnings.tripId, role: tripEarnings.role, amountCents: tripEarnings.amountCents })
+      .from(tripEarnings).where(inArray(tripEarnings.tripId, tripIds)) : [],
+    employeeIds.length ? db.select({ id: employees.id, fullName: employees.fullName }).from(employees)
+      .where(inArray(employees.id, employeeIds)) : [],
+  ]);
+  const names = new Map(people.map((person) => [person.id, person.fullName]));
+  const amounts = new Map(snapshots.map((entry) => [`${entry.tripId}:${entry.role}`, entry.amountCents]));
+  return new Map<string, TripCrew>(trips.map((trip) => {
+    const confirmed = trip.status === 'CONFIRMED';
+    return [trip.id, {
+      driverName: trip.driverId ? names.get(trip.driverId) ?? null : null,
+      conductorName: trip.conductorId ? names.get(trip.conductorId) ?? null : null,
+      driverEarningsCents: confirmed ? amounts.get(`${trip.id}:DRIVER`) ?? null : null,
+      conductorEarningsCents: confirmed ? amounts.get(`${trip.id}:CONDUCTOR`) ?? null : null,
+    }];
+  }));
+}
+
 const lifecycle = z.strictObject({
   version: versionInput, reason: reasonInput.optional(), preview: z.string().regex(/^[a-f0-9]{64}$/).optional(),
   trip: z.union([tripInput, legacyTripInput]).optional(),
@@ -128,11 +160,13 @@ const lifecycle = z.strictObject({
 export function tripRoutes(router: Router, db: Database) {
   router.get('/trips', async (req, res) => {
     const q = filterQuery.extend({ status: z.enum(['DRAFT', 'CONFIRMED', 'VOIDED']).optional() }).parse(req.query);
-    send(res, await db.select().from(tripSheets).where(and(dateRange(tripSheets.tripDate, period(q)), eq(tripSheets.discarded, false),
+    const rows = await db.select().from(tripSheets).where(and(dateRange(tripSheets.tripDate, period(q)), eq(tripSheets.discarded, false),
       q.vehicleId ? eq(tripSheets.vehicleId, q.vehicleId) : undefined,
       q.status ? eq(tripSheets.status, q.status) : undefined,
       q.employeeId ? or(eq(tripSheets.driverId, q.employeeId), eq(tripSheets.conductorId, q.employeeId)) : undefined))
-      .orderBy(desc(tripSheets.tripDate), asc(tripSheets.id)).limit(q.limit).offset(q.offset));
+      .orderBy(desc(tripSheets.tripDate), asc(tripSheets.id)).limit(q.limit).offset(q.offset);
+    const crew = await tripCrew(db, rows);
+    send(res, rows.map((row) => ({ ...row, ...crew.get(row.id) })));
   });
 
   router.get('/trips/default-crew', async (req, res) => {

@@ -418,7 +418,9 @@ details.panel > summary:hover { background: var(--row-hover); }
 .table-scroll { overflow-x: auto; border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
 .table-scroll:focus-visible { outline-offset: -3px; }
 .data-table { width: 100%; min-width: max-content; font-size: 0.82rem; text-align: left; }
-.data-table :is(th, td) { padding: 0.8rem 1.25rem; white-space: nowrap; border-top: 1px solid var(--border); }
+.data-table :is(th, td) { padding: 0.8rem 1rem; white-space: nowrap; border-top: 1px solid var(--border); }
+.data-table :is(th, td):first-child { padding-inline-start: 1.25rem; }
+.data-table :is(th, td):last-child { padding-inline-end: 1.25rem; }
 .data-table thead th {
   color: var(--muted); font-weight: 650; font-size: 0.7rem; letter-spacing: 0.07em; text-transform: uppercase;
   background: color-mix(in srgb, var(--surface-muted) 70%, transparent);
@@ -426,6 +428,9 @@ details.panel > summary:hover { background: var(--row-hover); }
 .data-table tbody tr { transition: background-color 120ms; }
 .data-table tbody tr:hover { background: var(--row-hover); }
 .data-table tbody th { font-weight: 650; }
+.crew-cell { display: grid; gap: 0.1rem; line-height: 1.3; }
+.crew-amount { font-variant-numeric: tabular-nums; font-weight: 650; color: var(--text); }
+.crew-cell > span:first-child { color: var(--muted); font-size: 0.76rem; }
 .cell-numeric { text-align: right; font-variant-numeric: tabular-nums; }
 
 .status-badge {
