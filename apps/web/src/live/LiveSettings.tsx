@@ -1,3 +1,4 @@
+import { ChevronLeft, ChevronRight, History, Pencil } from 'lucide-react';
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '../components/ui';
@@ -23,7 +24,7 @@ export function LiveSettings({ period }: { period: string }) {
 
   return <>
     <section className="panel">
-      <div className="panel-header"><h2>Business details</h2><Button onClick={() => setEdit(true)}>Edit business details</Button></div>
+      <div className="panel-header"><h2>Business details</h2><Button size="sm" icon={Pencil} onClick={() => setEdit(true)}>Edit business details</Button></div>
       <QueryResult query={settings}>{(data) => <ul className="space-y-2 px-5 pb-4 text-sm">
         <li><strong>{data?.businessName ?? 'Business name has not been set'}</strong></li>
         {data?.contact && <li className="whitespace-pre-wrap">{data.contact}</li>}
@@ -36,7 +37,7 @@ export function LiveSettings({ period }: { period: string }) {
     <LiveFuelPrices />
     <section><h2 className="mb-2 font-semibold">Distributors</h2><LiveRecords page="distributors" period={period} /></section>
     <section className="panel">
-      <div className="panel-header"><h2>Audit history</h2><Button onClick={() => setAuditOpen(!auditOpen)}>{auditOpen ? 'Hide audit history' : 'Show audit history'}</Button></div>
+      <div className="panel-header"><h2>Audit history</h2><Button size="sm" icon={History} aria-expanded={auditOpen} onClick={() => setAuditOpen(!auditOpen)}>{auditOpen ? 'Hide audit history' : 'Show audit history'}</Button></div>
       {auditOpen && <QueryResult query={audit}>{(rows) => <>
         {rows.length === 0 && <p className="px-5 pb-4 text-sm text-muted">No audited changes yet.</p>}
         <div className="divide-y divide-[var(--border)] px-5 text-sm">{rows.map((row) => <details className="py-3" key={row.id}>
@@ -45,8 +46,8 @@ export function LiveSettings({ period }: { period: string }) {
           <pre className="mt-2 max-h-52 overflow-auto text-xs">{JSON.stringify({ before: row.before, after: row.after }, null, 2)}</pre>
         </details>)}</div>
         {(offset > 0 || rows.length === 20) && <div className="panel-header justify-end">
-          {offset > 0 && <Button onClick={() => setOffset(offset - 20)}>Previous</Button>}
-          {rows.length === 20 && <Button onClick={() => setOffset(offset + 20)}>Next</Button>}
+          {offset > 0 && <Button size="sm" icon={ChevronLeft} onClick={() => setOffset(offset - 20)}>Previous</Button>}
+          {rows.length === 20 && <Button size="sm" className="flex-row-reverse" icon={ChevronRight} onClick={() => setOffset(offset + 20)}>Next</Button>}
         </div>}
       </>}</QueryResult>}
     </section>

@@ -1,9 +1,8 @@
 import { lazy, Suspense } from 'react';
-import { Link } from 'react-router';
 import { ArrowUpRight, ChartNoAxesCombined, CircleDollarSign, ReceiptText, Truck, UsersRound } from 'lucide-react';
 import { DashboardDetails } from '../components/DashboardDetails';
 import { DataTable } from '../components/DataTable';
-import { Feedback } from '../components/ui';
+import { ActionLink, Feedback } from '../components/ui';
 import { demoPeriod, demoSnapshots, demoTrips } from '../demo/fixtures';
 import { lkr } from '../lib/format';
 import { monthLabel } from '../lib/period';
@@ -91,9 +90,7 @@ export function Dashboard({ period, search }: { period: string; search: string }
         <section className="panel">
           <div className="panel-header">
             <h2>Recent trip sheets</h2>
-            <Link className="text-link min-h-11" to={{ pathname: '/trips', search }}>
-              View trip sheets <ArrowUpRight size={16} aria-hidden="true" />
-            </Link>
+            <ActionLink icon={ArrowUpRight} iconEnd to={{ pathname: '/trips', search }}>View trip sheets</ActionLink>
           </div>
           <DataTable columns={tripColumns} rows={period === demoPeriod ? demoTrips : []} label="Recent trip sheets"
             emptyTitle="No sample trip sheets for this period" />

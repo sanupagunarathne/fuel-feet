@@ -1,3 +1,4 @@
+import { Fuel, Pencil } from 'lucide-react';
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '../components/ui';
@@ -20,13 +21,13 @@ export function LiveFuelPrices() {
   const [initial, setInitial] = useState<Record<string, string>>();
   return <section className="panel">
     <div className="panel-header"><h2>Fuel prices</h2>
-      <Button onClick={() => setInitial({ effectiveDate: today(), pricePerLitre: '' })}>Set fuel price</Button>
+      <Button size="sm" icon={Fuel} onClick={() => setInitial({ effectiveDate: today(), pricePerLitre: '' })}>Set fuel price</Button>
     </div>
     <QueryResult query={prices}>{(history) => <div className="px-5 pb-4 text-sm">
       {history.length ? <ul className="divide-y divide-[var(--border)]">
         {history.map((price) => <li className="flex flex-wrap items-center justify-between gap-2 py-2" key={price.effectiveDate}>
           <span>{dateLabel(price.effectiveDate)} · {lkr(price.centsPerLitre)}/L</span>
-          <Button onClick={() => setInitial({
+          <Button size="sm" icon={Pencil} onClick={() => setInitial({
             effectiveDate: price.effectiveDate, pricePerLitre: asDecimal(price.centsPerLitre),
           })}>Edit price</Button>
         </li>)}

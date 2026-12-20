@@ -1,9 +1,10 @@
+import { Banknote, ChartColumnIncreasing, ChevronLeft, ChevronRight, Eye, FileDown, HandCoins, RefreshCw, Undo2 } from 'lucide-react';
 import { useContext, useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { useSearchParams } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { DataTable } from '../components/DataTable';
 import type { TableColumn } from '../components/DataTable';
-import { Button, StatusBadge } from '../components/ui';
+import { ActionLink, Button, StatusBadge } from '../components/ui';
 import { currentPeriod, periodLabel } from '../lib/period';
 import { dateLabel, lkr } from '../lib/format';
 import { FleetToken, fleetRequest, message, scope, useFleetMutation, useFleetQuery } from './client';
@@ -47,7 +48,7 @@ export function LiveSalaries({ period }: { period: string }) {
     { key: 'applied', label: 'Salary paid', cell: (row) => currency(row.applied), align: 'right' },
     { key: 'balance', label: 'Balance', cell: (row) => currency(row.balance), align: 'right' },
     { key: 'status', label: 'Status', cell: (row) => <StatusBadge tone={row.status === 'Unpaid' || row.status === 'Partial' || row.status === 'Advance carried' ? 'warning' : 'neutral'}>{row.status}</StatusBadge> },
-    { key: 'actions', label: 'Actions', cell: (row) => <Button onClick={() => setView({ kind: 'details', balance: row })}>View earnings</Button> },
+    { key: 'actions', label: 'Actions', cell: (row) => <Button size="sm" icon={Eye} onClick={() => setView({ kind: 'details', balance: row })}>View earnings</Button> },
   ];
   const paymentColumns: TableColumn<Entity>[] = [
     { key: 'employee', label: 'Employee', cell: (row) => options.find((option) => option.value === row.employeeId)?.label ?? '—' },
@@ -57,8 +58,8 @@ export function LiveSalaries({ period }: { period: string }) {
     { key: 'type', label: 'Type', cell: (row) => row.advance ? 'Advance' : 'Salary payment' },
     { key: 'status', label: 'Status', cell: (row) => label(String(row.status)) },
     { key: 'reverse', label: 'Action', cell: (row) => row.status === 'RECORDED'
-      ? <Button onClick={() => setView({ kind: 'reverse', row })}>Reverse</Button>
-      : <Button onClick={() => setView({ kind: row.advance ? 'advance' : 'payment', row })}>Record replacement</Button> },
+      ? <Button size="sm" variant="ghost" tone="danger" icon={Undo2} onClick={() => setView({ kind: 'reverse', row })}>Reverse</Button>
+      : <Button size="sm" icon={RefreshCw} onClick={() => setView({ kind: row.advance ? 'advance' : 'payment', row })}>Record replacement</Button> },
   ];
   const isAdvance = view?.kind === 'advance';
   const fields: Field[] = [
@@ -84,8 +85,8 @@ export function LiveSalaries({ period }: { period: string }) {
           {!vehicleId && <Filter label="Payment status" value={status} options={statuses} onChange={setStatus} />}
         </div>
         <div className="flex min-w-0 max-w-full flex-wrap gap-2">
-          <Button variant="primary" onClick={() => setView({ kind: 'advance' })}>Record advance</Button>
-          <Button onClick={() => setView({ kind: 'payment' })}>Record payment</Button>
+          <Button variant="primary" icon={HandCoins} onClick={() => setView({ kind: 'advance' })}>Record advance</Button>
+          <Button icon={Banknote} onClick={() => setView({ kind: 'payment' })}>Record payment</Button>
         </div>
       </div>
       {notice && <p role="status" className="px-5 pb-3 text-sm">{notice}</p>}
@@ -94,13 +95,13 @@ export function LiveSalaries({ period }: { period: string }) {
     </section>
     {!vehicleId && <section className="panel">
       <div className="panel-header"><h2>Advances and payments for this month</h2>
-        <Link className="text-link min-h-11" to={scope('/reports', { period, report: 'salary-payments', employeeId })}>Payment report</Link>
+        <ActionLink icon={ChartColumnIncreasing} to={scope('/reports', { period, report: 'salary-payments', employeeId })}>Payment report</ActionLink>
       </div>
       <QueryResult query={paymentQuery}>{(rows) => <>
         <DataTable rows={rows} columns={paymentColumns} label="Recorded payments" />
         {(offset > 0 || rows.length === 25) && <div className="panel-header justify-end">
-          {offset > 0 && <Button onClick={() => setOffset(offset - 25)}>Previous</Button>}
-          {rows.length === 25 && <Button onClick={() => setOffset(offset + 25)}>Next</Button>}
+          {offset > 0 && <Button size="sm" icon={ChevronLeft} onClick={() => setOffset(offset - 25)}>Previous</Button>}
+          {rows.length === 25 && <Button size="sm" className="flex-row-reverse" icon={ChevronRight} onClick={() => setOffset(offset + 25)}>Next</Button>}
         </div>}
       </>}</QueryResult>
     </section>}
@@ -118,7 +119,7 @@ export function LiveSalaries({ period }: { period: string }) {
       }} />}</QueryResult>
     </EditDialog>}
     {view?.kind === 'reverse' && <EditDialog title="Reverse payment" onClose={close}>
-      <EditorForm fields={[reasonField]} initial={{ reason: '' }} onClose={close} submitLabel="Reverse payment" onSubmit={async (values) => {
+      <EditorForm fields={[reasonField]} initial={{ reason: '' }} onClose={close} submitLabel="Reverse payment" submitTone="danger" submitIcon={Undo2} onSubmit={async (values) => {
         await mutate(`/salary-payments/${view.row?.id}/reverse`, 'POST', { reason: values.reason });
         await saved('Payment reversed.');
       }} />
@@ -148,7 +149,7 @@ function SalaryDetail({ balance, period, vehicle, onClose }: { balance: Balance;
       {payments.length > 0 && <><h3 className="mt-4 font-semibold">Payment history</h3><ul className="mt-2 text-sm">
         {payments.map((payment) => <li className="py-1" key={payment.id}>{dateLabel(String(payment.paidOn))} · {lkr(String(payment.amountCents))} · {payment.advance ? 'Advance' : 'Salary payment'} · {label(String(payment.status))}</li>)}
       </ul></>}
-      <Button className="mt-4" disabled={pending} onClick={() => {
+      <Button className="mt-4" icon={FileDown} busy={pending} disabled={pending} onClick={() => {
         setPending(true); setError('');
         void fleetRequest(token, scope('/reports/employee-statement', { month: period, employeeId: balance.id, vehicleId: vehicle, format: 'pdf' }))
           .then((res) => download(res, `employee-earnings-${period}.pdf`)).catch((failure) => setError(message(failure))).finally(() => setPending(false));

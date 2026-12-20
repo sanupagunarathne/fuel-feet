@@ -53,8 +53,8 @@ test('applies saved themes before React and follows live system changes', async 
   const root = page.locator('html');
   await expect(root).toHaveAttribute('data-theme', 'light');
 
-  const theme = page.getByRole('combobox', { name: 'Appearance', exact: true });
-  await theme.selectOption('dark');
+  const theme = page.getByRole('radiogroup', { name: 'Appearance', exact: true });
+  await theme.getByRole('radio', { name: 'Dark' }).check();
   await expect(root).toHaveAttribute('data-theme', 'dark');
 
   await page.route('**/src/main.tsx', (route) => route.abort());
@@ -62,13 +62,17 @@ test('applies saved themes before React and follows live system changes', async 
   await expect(root).toHaveAttribute('data-theme', 'dark');
   await page.unroute('**/src/main.tsx');
   await page.reload();
-  await expect(theme).toHaveValue('dark');
+  await expect(theme.getByRole('radio', { name: 'Dark' })).toBeChecked();
 
-  await theme.selectOption('system');
+  await theme.getByRole('radio', { name: 'System' }).check();
   await expect(root).toHaveAttribute('data-theme', 'light');
   await page.emulateMedia({ colorScheme: 'dark' });
   await expect(root).toHaveAttribute('data-theme', 'dark');
-  await page.getByRole('combobox', { name: 'Quick appearance' }).selectOption('light');
+  const quick = page.getByRole('radiogroup', { name: 'Quick appearance' });
+  await quick.getByRole('radio', { name: 'Light' }).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(quick.getByRole('radio', { name: 'Dark' })).toBeChecked();
+  await quick.getByRole('radio', { name: 'Light' }).check();
   await expect(root).toHaveAttribute('data-theme', 'light');
-  await expect(theme).toHaveValue('light');
+  await expect(theme.getByRole('radio', { name: 'Light' })).toBeChecked();
 });

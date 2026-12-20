@@ -1,9 +1,8 @@
 import { lazy, Suspense, useState } from 'react';
-import { Link } from 'react-router';
-import { ChartNoAxesCombined, CircleDollarSign, ReceiptText, UsersRound } from 'lucide-react';
+import { ArrowUpRight, ChartColumnIncreasing, ChartNoAxesCombined, CircleDollarSign, ReceiptText, UsersRound } from 'lucide-react';
 import { DashboardDetails } from '../components/DashboardDetails';
 import { DataTable } from '../components/DataTable';
-import { Feedback } from '../components/ui';
+import { ActionLink, Feedback } from '../components/ui';
 import { dateLabel, lkr } from '../lib/format';
 import { monthLabel } from '../lib/period';
 import { scope, useFleetQuery } from './client';
@@ -30,7 +29,7 @@ export function LiveDashboard({ period }: { period: string }) {
   return <div className="dashboard-grid">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <Filter label="Vehicle" value={vehicleId} options={(vehicles.data ?? []).map((row) => ({ value: row.id, label: String(row.registration) }))} onChange={setVehicleId} />
-      <Link className="text-link min-h-11" to={scope('/reports', { period, vehicleId })}>Monthly report</Link>
+      <ActionLink icon={ChartColumnIncreasing} to={scope('/reports', { period, vehicleId })}>Monthly report</ActionLink>
     </div>
     <QueryResult query={summary}>{({ totals, activeVehicles, trend, recentTrips, recentExpenses, rows, payable }) => {
       const metrics = [
@@ -77,7 +76,7 @@ export function LiveDashboard({ period }: { period: string }) {
             </section>
           </div>
           <section className="panel">
-            <div className="panel-header"><h2>Recent trip sheets</h2><Link className="text-link min-h-11" to={scope('/trips', { period, vehicleId })}>View trip sheets</Link></div>
+            <div className="panel-header"><h2>Recent trip sheets</h2><ActionLink icon={ArrowUpRight} iconEnd to={scope('/trips', { period, vehicleId })}>View trip sheets</ActionLink></div>
             <DataTable rows={recentTrips} label="Recent trip sheets" columns={[
               { key: 'reference', label: 'Trip sheet', cell: (row) => row.reference },
               { key: 'tripDate', label: 'Date', cell: (row) => dateLabel(row.tripDate) },
@@ -87,7 +86,7 @@ export function LiveDashboard({ period }: { period: string }) {
             ]} />
           </section>
           <section className="panel">
-            <div className="panel-header"><h2>Recent expenses</h2><Link className="text-link min-h-11" to={scope('/expenses', { period, vehicleId })}>View expenses</Link></div>
+            <div className="panel-header"><h2>Recent expenses</h2><ActionLink icon={ArrowUpRight} iconEnd to={scope('/expenses', { period, vehicleId })}>View expenses</ActionLink></div>
             <DataTable rows={recentExpenses} label="Recent expenses" columns={[
               { key: 'category', label: 'Category', cell: (row) => label(row.category) },
               { key: 'expenseDate', label: 'Date', cell: (row) => dateLabel(row.expenseDate) },

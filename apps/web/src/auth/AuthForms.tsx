@@ -1,3 +1,4 @@
+import { LogIn, RotateCw, ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
@@ -30,7 +31,7 @@ export function SignInForm({ client }: { client: SupabaseClient }) {
       <label className="field-label">Email<input className="select-field mt-2 w-full" type="email" name="email" autoComplete="username" required /></label>
       <label className="field-label">Password<input className="select-field mt-2 w-full" type="password" name="password" autoComplete="current-password" required /></label>
       {error && <p role="alert" className="text-sm text-danger">{error}</p>}
-      <Button type="submit" variant="primary" disabled={pending}>{pending ? 'Signing in…' : 'Sign in'}</Button>
+      <Button type="submit" variant="primary" icon={LogIn} busy={pending} disabled={pending}>{pending ? 'Signing in…' : 'Sign in'}</Button>
     </form>
   );
 }
@@ -108,7 +109,7 @@ export function MfaForm({ client }: { client: SupabaseClient }) {
 
   if (!factors) {
     return error
-      ? <Feedback kind="error" title={error} action={<Button onClick={() => { setError(''); setAttempt(attempt + 1); }}>Retry</Button>} />
+      ? <Feedback kind="error" title={error} action={<Button size="sm" icon={RotateCw} onClick={() => { setError(''); setAttempt(attempt + 1); }}>Retry</Button>} />
       : <Feedback kind="loading" title="Loading verification methods" />;
   }
   if (!enrollment && !factors.verified.length) {
@@ -116,7 +117,7 @@ export function MfaForm({ client }: { client: SupabaseClient }) {
       <div className="auth-form">
         <p>Set up an authenticator app to verify this account.</p>
         {error && <p role="alert" className="text-sm text-danger">{error}</p>}
-        <Button variant="primary" disabled={pending} onClick={() => void enroll()}>Set up authenticator</Button>
+        <Button variant="primary" icon={ShieldCheck} busy={pending} disabled={pending} onClick={() => void enroll()}>Set up authenticator</Button>
       </div>
     );
   }
@@ -141,7 +142,7 @@ export function MfaForm({ client }: { client: SupabaseClient }) {
         <input className="select-field mt-2 w-full" name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required />
       </label>
       {error && <p role="alert" className="text-sm text-danger">{error}</p>}
-      <Button type="submit" variant="primary" disabled={pending}>{pending ? 'Verifying…' : 'Verify code'}</Button>
+      <Button type="submit" variant="primary" icon={ShieldCheck} busy={pending} disabled={pending}>{pending ? 'Verifying…' : 'Verify code'}</Button>
     </form>
   );
 }

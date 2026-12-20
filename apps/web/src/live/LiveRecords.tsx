@@ -1,9 +1,11 @@
 import { useContext, useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { useSearchParams } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { DataTable } from '../components/DataTable';
 import type { TableColumn } from '../components/DataTable';
-import { Button, CrewCell, SearchField, StatusBadge } from '../components/ui';
+import { Ban, ChartColumnIncreasing, ChevronLeft, ChevronRight, CircleCheck, ClipboardList, Fuel, Paperclip, PenLine, Pencil, Plus,
+  ReceiptText, Trash2, UsersRound, Wallet } from 'lucide-react';
+import { ActionGroup, ActionLink, Button, CrewCell, SearchField, StatusBadge } from '../components/ui';
 import { dateLabel, lkr } from '../lib/format';
 import { FleetToken, fleetRequest, scope, useFleetMutation, useFleetQuery } from './client';
 import { EditDialog, EditorForm, QueryResult } from './components';
@@ -66,24 +68,22 @@ export function LiveRecords({ page, period }: { page: EntityPage; period: string
     }
   };
   const actions: TableColumn<Entity> = { key: 'actions', label: 'Actions', cell: (row) => (
-    <div className="flex flex-wrap gap-2">
-      {row.status !== 'VOIDED' && !row.voided && <Button onClick={() => setDialog({ action: 'edit', row })}>
-        {row.status === 'CONFIRMED' ? 'Correct' : 'Edit'}
-      </Button>}
-      {row.status === 'DRAFT' && <>
-        <Button onClick={() => setDialog({ action: 'confirm', row })}>Confirm</Button>
-        <Button onClick={() => setDialog({ action: 'discard', row })}>Discard draft</Button>
-      </>}
-      {(row.status === 'CONFIRMED' || page === 'expenses' && !row.voided) && <Button onClick={() => setDialog({ action: 'void', row })}>Void</Button>}
+    <ActionGroup>
+      {row.status === 'DRAFT' && <Button size="sm" tone="success" icon={CircleCheck} onClick={() => setDialog({ action: 'confirm', row })}>Confirm</Button>}
+      {row.status !== 'VOIDED' && !row.voided && <Button size="sm" icon={row.status === 'CONFIRMED' ? PenLine : Pencil}
+        onClick={() => setDialog({ action: 'edit', row })}>{row.status === 'CONFIRMED' ? 'Correct' : 'Edit'}</Button>}
+      {page === 'vehicles' && <Button size="sm" icon={UsersRound} onClick={() => setDialog({ action: 'crew', row })}>Crew</Button>}
+      {dateScoped && <Button size="sm" icon={Paperclip} onClick={() => setDialog({ action: 'files', row })}>Documents</Button>}
+      {row.status === 'DRAFT' && <Button size="sm" variant="ghost" tone="danger" icon={Trash2} onClick={() => setDialog({ action: 'discard', row })}>Discard draft</Button>}
+      {(row.status === 'CONFIRMED' || page === 'expenses' && !row.voided) && <Button size="sm" variant="ghost" tone="danger" icon={Ban}
+        onClick={() => setDialog({ action: 'void', row })}>Void</Button>}
       {page === 'vehicles' && <>
-        <Button onClick={() => setDialog({ action: 'crew', row })}>Crew</Button>
-        <Link className="text-link" to={scope('/trips', { period, vehicleId: row.id })}>Trip history</Link>
-        <Link className="text-link" to={scope('/expenses', { period, vehicleId: row.id })}>Expenses</Link>
-        <Link className="text-link" to={scope('/reports', { period, vehicleId: row.id, report: 'vehicle-profit' })}>Profit</Link>
+        <ActionLink icon={ClipboardList} to={scope('/trips', { period, vehicleId: row.id })}>Trip history</ActionLink>
+        <ActionLink icon={ReceiptText} to={scope('/expenses', { period, vehicleId: row.id })}>Expenses</ActionLink>
+        <ActionLink icon={ChartColumnIncreasing} to={scope('/reports', { period, vehicleId: row.id, report: 'vehicle-profit' })}>Profit</ActionLink>
       </>}
-      {page === 'employees' && <Link className="text-link" to={scope('/salaries', { period, employeeId: row.id })}>Earnings</Link>}
-      {dateScoped && <Button onClick={() => setDialog({ action: 'files', row })}>Documents</Button>}
-    </div>
+      {page === 'employees' && <ActionLink icon={Wallet} to={scope('/salaries', { period, employeeId: row.id })}>Earnings</ActionLink>}
+    </ActionGroup>
   ) };
   const vehicleName: TableColumn<Entity> = { key: 'vehicleId', label: 'Vehicle',
     cell: (row) => vehicleChoices.find((option) => option.value === row.vehicleId)?.label ?? '—' };
@@ -131,16 +131,16 @@ export function LiveRecords({ page, period }: { page: EntityPage; period: string
             value={filter} options={filters} onChange={(value) => { setFilter(value); setOffset(0); }} />}
         </div>
         <div className="flex flex-wrap gap-2">
-          {page === 'expenses' && <Button onClick={() => { setNotice(''); setDialog({ action: 'fuel' }); }}>Record daily fuel</Button>}
-          <Button variant="primary" onClick={() => { setNotice(''); setDialog({ action: 'new' }); }}>Add {pageTitles[page].toLowerCase()}</Button>
+          {page === 'expenses' && <Button icon={Fuel} onClick={() => { setNotice(''); setDialog({ action: 'fuel' }); }}>Record daily fuel</Button>}
+          <Button variant="primary" icon={Plus} onClick={() => { setNotice(''); setDialog({ action: 'new' }); }}>Add {pageTitles[page].toLowerCase()}</Button>
         </div>
       </div>
       {notice && <p role="status" className="px-5 pb-3 text-sm">{notice}</p>}
       <QueryResult query={data}>{(rows) => <>
         <DataTable rows={rows} columns={[...columns[page], actions]} label={page === 'trips' ? 'Trip sheets' : page} />
         {(offset > 0 || rows.length === pageSize) && <div className="panel-header justify-end">
-          {offset > 0 && <Button onClick={() => setOffset(offset - pageSize)}>Previous</Button>}
-          {rows.length === pageSize && <Button onClick={() => setOffset(offset + pageSize)}>Next</Button>}
+          {offset > 0 && <Button size="sm" icon={ChevronLeft} onClick={() => setOffset(offset - pageSize)}>Previous</Button>}
+          {rows.length === pageSize && <Button size="sm" className="flex-row-reverse" icon={ChevronRight} onClick={() => setOffset(offset + pageSize)}>Next</Button>}
         </div>}
       </>}</QueryResult>
       {editor && (
@@ -169,7 +169,7 @@ function RecordDialog({ editor, page, period, onClose, onSaved }: {
   const mutate = useFleetMutation();
   if (action === 'discard' && row) {
     return <EditDialog title="Discard trip draft" onClose={onClose}>
-      <EditorForm fields={[]} initial={{}} onClose={onClose} submitLabel="Discard draft" onSubmit={async () => {
+      <EditorForm fields={[]} initial={{}} onClose={onClose} submitLabel="Discard draft" submitTone="danger" submitIcon={Trash2} onSubmit={async () => {
         await mutate(`/trips/${row.id}/discard`, 'POST', { version: row.version });
         await onSaved();
       }}>
@@ -275,6 +275,8 @@ function RecordEditor({ editor, page, period, onClose, onSaved }: {
   const path = `/${page}${row ? `/${row.id}` : ''}`;
   return <EditorForm fields={fields} initial={initial} onClose={onClose}
     submitLabel={action === 'confirm' ? 'Confirm trip' : action === 'void' ? 'Void record' : page === 'trips' && !correcting ? 'Save draft' : 'Save'}
+    submitTone={action === 'confirm' ? 'success' : action === 'void' ? 'danger' : undefined}
+    submitIcon={action === 'confirm' ? CircleCheck : action === 'void' ? Ban : undefined}
     autoDefaults={page === 'trips' && action === 'new'}
     loadDefaults={page === 'trips' && (action === 'new' || action === 'edit') ? async (values) => {
       if (!values.vehicleId || !values.tripDate) throw new Error('Choose a vehicle and a trip date.');

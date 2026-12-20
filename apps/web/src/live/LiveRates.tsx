@@ -1,3 +1,4 @@
+import { CalendarClock, Pencil } from 'lucide-react';
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '../components/ui';
@@ -41,7 +42,7 @@ export function LiveRates() {
       return <>
         <div className="panel-header">
           <h2>Rates</h2>
-          <Button onClick={() => edit(history.find((rate) => rate.effectiveMonth === nextMonth + '-01') ?? current, nextMonth)}>
+          <Button size="sm" icon={CalendarClock} onClick={() => edit(history.find((rate) => rate.effectiveMonth === nextMonth + '-01') ?? current, nextMonth)}>
             {history.length ? 'Schedule rates' : 'Set rates'}
           </Button>
         </div>
@@ -56,7 +57,7 @@ export function LiveRates() {
                   <p className="font-semibold">{periodLabel(effective)}{rate === current ? ' · Current' : effective > month ? ' · Scheduled' : ''}</p>
                   <p className="mt-1 text-muted">IOC {asTariff(rate.iocTariff)} · Driver {lkr(rate.driverCentsPerKm)}/km · Conductor {lkr(rate.conductorCentsPerKm)}/km</p>
                 </div>
-                {effective > month && <Button onClick={() => edit(rate, effective)}>Edit scheduled rates</Button>}
+                {effective > month && <Button size="sm" icon={Pencil} onClick={() => edit(rate, effective)}>Edit scheduled rates</Button>}
               </li>;
             })}
           </ul>}

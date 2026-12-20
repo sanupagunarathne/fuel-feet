@@ -1,13 +1,49 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import { Link } from 'react-router';
+import type { LinkProps } from 'react-router';
+import type { LucideIcon } from 'lucide-react';
 import { lkr } from '../lib/format';
 import { AlertCircle, CircleHelp, LoaderCircle, Search } from 'lucide-react';
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: 'primary' | 'secondary' | 'icon';
+  variant?: 'primary' | 'secondary' | 'icon' | 'ghost';
+  /** Colour cue for the action's effect; the text label always carries the meaning. */
+  tone?: 'default' | 'success' | 'danger';
+  size?: 'md' | 'sm';
+  icon?: LucideIcon;
+  busy?: boolean;
 };
 
-export function Button({ variant = 'secondary', type = 'button', className = '', ...props }: ButtonProps) {
-  return <button type={type} {...props} className={`button button--${variant} ${className}`} />;
+export function buttonClass({ variant = 'secondary', tone = 'default', size = 'md' }: Pick<ButtonProps, 'variant' | 'tone' | 'size'> = {}) {
+  return ['button', `button--${variant}`, tone !== 'default' && `button--${tone}`, size === 'sm' && 'button--sm'].filter(Boolean).join(' ');
+}
+
+export function Button({ variant = 'secondary', tone, size, icon: Icon, busy = false, type = 'button', className = '', children, ...props }: ButtonProps) {
+  const iconSize = size === 'sm' ? 15 : 17;
+  return (
+    <button type={type} aria-busy={busy || undefined} {...props} className={`${buttonClass({ variant, tone, size })} ${className}`}>
+      {busy ? <LoaderCircle size={iconSize} aria-hidden="true" className="motion-safe:animate-spin" />
+        : Icon && <Icon size={iconSize} aria-hidden="true" />}
+      {children}
+    </button>
+  );
+}
+
+/** A navigation link styled as a compact action, for row and panel shortcuts. */
+export function ActionLink({ icon: Icon, iconEnd = false, children, className = '', ...props }: LinkProps & { icon?: LucideIcon; iconEnd?: boolean }) {
+  const glyph = Icon && <Icon size={15} aria-hidden="true" />;
+  return (
+    <Link {...props} className={`action-link ${className}`}>
+      {!iconEnd && glyph}
+      <span>{children}</span>
+      {iconEnd && glyph}
+    </Link>
+  );
+}
+
+/** Groups row actions so they wrap tidily and keep a consistent gap. */
+export function ActionGroup({ children }: { children: ReactNode }) {
+  return <div className="action-group">{children}</div>;
 }
 
 /** Crew member with the earnings saved on a confirmed trip, or a dash before confirmation. */
