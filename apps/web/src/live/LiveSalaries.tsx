@@ -17,7 +17,7 @@ import { Filter } from './LiveRecords';
 type Balance = { id: string; name: string; role: string; earned: string; applied: string | null; advance: string | null; carriedIn: string | null; carriedOut: string | null; balance: string | null; status: string; trips: number };
 type Detail = { summary: Balance | null; trips: { id: string; reference: string; date: string; basisCents: string | null; rateBps: number | null; loadedDistanceKm: string | null; ratePerKmCents: string | null; amountCents: string }[]; payments: Entity[] };
 const currency = (value: string | null) => value === null ? '—' : lkr(value);
-const statuses = ['Unpaid', 'Partial', 'Settled', 'Credit', 'Advance carried'].map((value) => ({ value, label: value }));
+const statuses = ['Unpaid', 'Partial', 'Settled', 'Credit carried'].map((value) => ({ value, label: value }));
 
 export function LiveSalaries({ period }: { period: string }) {
   const [params] = useSearchParams();
@@ -42,12 +42,12 @@ export function LiveSalaries({ period }: { period: string }) {
     { key: 'role', label: 'Role', cell: (row) => label(row.role) },
     { key: 'trips', label: 'Trips', cell: (row) => row.trips },
     { key: 'earned', label: 'Earned', cell: (row) => currency(row.earned), align: 'right' },
-    { key: 'carriedIn', label: 'Advance brought forward', cell: (row) => currency(row.carriedIn), align: 'right' },
+    { key: 'carriedIn', label: 'Advance/credit brought forward', cell: (row) => currency(row.carriedIn), align: 'right' },
     { key: 'advance', label: 'New advances', cell: (row) => currency(row.advance), align: 'right' },
-    { key: 'carriedOut', label: 'Advance carried forward', cell: (row) => currency(row.carriedOut), align: 'right' },
+    { key: 'carriedOut', label: 'Credit carried forward', cell: (row) => currency(row.carriedOut), align: 'right' },
     { key: 'applied', label: 'Salary paid', cell: (row) => currency(row.applied), align: 'right' },
     { key: 'balance', label: 'Balance', cell: (row) => currency(row.balance), align: 'right' },
-    { key: 'status', label: 'Status', cell: (row) => <StatusBadge tone={row.status === 'Unpaid' || row.status === 'Partial' || row.status === 'Advance carried' ? 'warning' : 'neutral'}>{row.status}</StatusBadge> },
+    { key: 'status', label: 'Status', cell: (row) => <StatusBadge tone={row.status === 'Unpaid' || row.status === 'Partial' || row.status === 'Credit carried' ? 'warning' : 'neutral'}>{row.status}</StatusBadge> },
     { key: 'actions', label: 'Actions', cell: (row) => <Button size="sm" icon={Eye} onClick={() => setView({ kind: 'details', balance: row })}>View earnings</Button> },
   ];
   const paymentColumns: TableColumn<Entity>[] = [
@@ -136,9 +136,9 @@ function SalaryDetail({ balance, period, vehicle, onClose }: { balance: Balance;
     <QueryResult query={query}>{({ trips, summary, payments }) => <>
       <p>Earned <strong>{currency(summary?.earned ?? null)}</strong> · Balance <strong>{currency(summary?.balance ?? null)}</strong></p>
       {summary?.advance !== null && summary?.advance !== undefined && <ul className="mt-2 text-sm">
-        <li>Advance brought forward · {currency(summary.carriedIn)}</li>
+        <li>Advance/credit brought forward · {currency(summary.carriedIn)}</li>
         <li>New advances · {currency(summary.advance)}</li>
-        <li>Advance carried forward · {currency(summary.carriedOut)}</li>
+        <li>Credit carried forward · {currency(summary.carriedOut)}</li>
       </ul>}
       <ul className="mt-3 divide-y divide-[var(--border)] text-sm">{trips.map((trip) => <li className="py-2" key={trip.id}>
         <strong>{trip.reference}</strong> · {dateLabel(trip.date)}<br />

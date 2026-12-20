@@ -1,8 +1,13 @@
 type MonthlyAmount = { employeeId: string; month: string; amount: string };
 
+/** Carries an employee's overpayment (advances plus salary paid beyond earnings) into later months. */
 export function carryAdvances(earnings: MonthlyAmount[], advances: MonthlyAmount[]) {
   const earnedByMonth = new Map(earnings.map((row) => [`${row.employeeId}:${row.month}`, BigInt(row.amount)]));
-  const advanceByMonth = new Map(advances.map((row) => [`${row.employeeId}:${row.month}`, BigInt(row.amount)]));
+  const advanceByMonth = new Map<string, bigint>();
+  for (const row of advances) {
+    const key = `${row.employeeId}:${row.month}`;
+    advanceByMonth.set(key, (advanceByMonth.get(key) ?? 0n) + BigInt(row.amount));
+  }
   const months = [...new Set([...earnings, ...advances].map((row) => `${row.employeeId}:${row.month}`))].sort();
   const balance = new Map<string, bigint>();
   for (const key of months) {
