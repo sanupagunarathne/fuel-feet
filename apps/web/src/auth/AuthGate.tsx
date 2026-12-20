@@ -1,3 +1,4 @@
+import { LogOut, RotateCw } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router';
@@ -99,7 +100,7 @@ export function AuthGate({ children }: { children: (account?: ReactNode, accessT
 
   const signOutControl = (
     <div className="min-w-0">
-      <Button onClick={() => void signOut()} disabled={logout === 'pending'}>{logout === 'pending' ? 'Signing out…' : 'Sign out'}</Button>
+      <Button icon={LogOut} busy={logout === 'pending'} onClick={() => void signOut()} disabled={logout === 'pending'}>{logout === 'pending' ? 'Signing out…' : 'Sign out'}</Button>
       {logout === 'error' && <p role="alert" className="mt-2 text-sm text-danger">Sign-out failed. Try again.</p>}
     </div>
   );
@@ -126,7 +127,7 @@ export function AuthGate({ children }: { children: (account?: ReactNode, accessT
       <AuthScreen title={title}>
         {access.data === 'denied' && <p>This account does not have workspace access.</p>}
         <div className="mt-4 flex flex-wrap gap-2">
-          {access.isError && <Button onClick={() => void access.refetch()} disabled={access.isFetching}>Retry verification</Button>}
+          {access.isError && <Button icon={RotateCw} busy={access.isFetching} onClick={() => void access.refetch()} disabled={access.isFetching}>Retry verification</Button>}
           {signOutControl}
         </div>
       </AuthScreen>

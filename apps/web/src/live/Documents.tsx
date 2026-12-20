@@ -1,3 +1,4 @@
+import { Download, Trash2, Upload } from 'lucide-react';
 import { useContext, useState } from 'react';
 import { Button } from '../components/ui';
 import { FleetToken, fleetRequest, message, useFleetMutation, useFleetQuery } from './client';
@@ -34,10 +35,10 @@ export function Documents({ page, id }: { page: 'trips' | 'expenses'; id: string
       {rows.map((file) => <li key={file.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
         <span className="break-all text-sm">{file.filename}</span>
         <div className="flex flex-wrap gap-2">
-          <Button disabled={pending} onClick={() => void run(async () => {
+          <Button size="sm" icon={Download} disabled={pending} onClick={() => void run(async () => {
             await download(await fleetRequest(token, `/attachments/${file.id}/download`), file.filename);
           })}>Download</Button>
-          <Button disabled={pending} aria-label={`Remove ${file.filename}`} onClick={() => {
+          <Button size="sm" variant="ghost" tone="danger" icon={Trash2} disabled={pending} aria-label={`Remove ${file.filename}`} onClick={() => {
             if (!window.confirm(`Remove “${file.filename}” from this record?`)) return;
             void run(async () => {
               await mutate(`/attachments/${file.id}`, 'DELETE', {});
@@ -61,7 +62,7 @@ export function Documents({ page, id }: { page: 'trips' | 'expenses'; id: string
     }}>
       <label className="field-label">PDF, JPEG or PNG<input className="select-field mt-1 w-full"
         type="file" name="file" accept=".pdf,.jpg,.jpeg,.png" required disabled={pending} /></label>
-      <Button className="mt-3" type="submit" variant="primary" disabled={pending}>{pending ? 'Working…' : 'Upload document'}</Button>
+      <Button className="mt-3" type="submit" variant="primary" icon={Upload} busy={pending} disabled={pending}>{pending ? 'Working…' : 'Upload document'}</Button>
     </form>
     {status && <p role="status" className="mt-3 text-sm">{status}</p>}
     {error && <p role="alert" className="mt-3 text-sm text-danger">{error}</p>}

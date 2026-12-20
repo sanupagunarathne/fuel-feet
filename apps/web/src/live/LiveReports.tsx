@@ -1,3 +1,4 @@
+import { FileDown, FileSpreadsheet } from 'lucide-react';
 import { useContext, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
@@ -64,8 +65,8 @@ export function LiveReports({ period }: { period: string }) {
         <label className="field-label flex min-h-11 items-center gap-2"><input type="checkbox" checked={custom} onChange={(event) => setCustom(event.target.checked)} />Custom dates</label>
       </div>
       <div className="flex gap-2">
-        <Button disabled={pending || !ready || !report.data} onClick={() => void exportData('pdf')}>PDF</Button>
-        <Button disabled={pending || !ready || !report.data} onClick={() => void exportData('xlsx')}>Excel</Button>
+        <Button icon={FileDown} disabled={pending || !ready || !report.data} onClick={() => void exportData('pdf')}>PDF</Button>
+        <Button icon={FileSpreadsheet} disabled={pending || !ready || !report.data} onClick={() => void exportData('xlsx')}>Excel</Button>
       </div>
       {custom && <div className="flex flex-wrap gap-2">
         <label className="field-label">From <input className="select-field" type="date" value={from} onChange={(event) => setFrom(event.target.value)} /></label>

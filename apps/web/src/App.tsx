@@ -3,14 +3,14 @@ import type { ReactNode } from 'react';
 import { Link, NavLink, Route, Routes, useLocation, useSearchParams } from 'react-router';
 import {
   ChartColumnIncreasing, ChevronRight, ClipboardList, FlaskConical, LayoutDashboard,
-  Menu, ReceiptText, Settings, Truck, UsersRound, Wallet, X,
+  Menu, Plus, ReceiptText, Settings, Truck, UsersRound, Wallet, X,
 } from 'lucide-react';
 import { Brand, brandName } from './components/Brand';
 import { ConnectionStatus } from './components/ConnectionStatus';
 import { Modal } from './components/Modal';
 import { PeriodPicker } from './components/PeriodPicker';
 import { ThemeSelect } from './components/ThemeSelect';
-import { Button, Feedback } from './components/ui';
+import { Button, buttonClass, Feedback } from './components/ui';
 import { currentPeriod, isPeriod } from './lib/period';
 import { useTheme } from './lib/theme';
 import { Dashboard } from './pages/Dashboard';
@@ -128,8 +128,8 @@ export function App({ account, token }: { account?: ReactNode; token?: string })
               {section?.path === '/' && <p>Fleet finances and trip activity</p>}
             </div>
             <div className="flex flex-wrap gap-2">
-            {token && section?.path !== '/trips' && <Link className="button button--primary" to={`/trips?period=${period}&entry=new`}>Quick add trip</Link>}
-            {token && section?.path === '/' && <Link className="button button--secondary" to={`/expenses?period=${period}&entry=new`}>Add expense</Link>}
+            {token && section?.path !== '/trips' && <Link className={buttonClass({ variant: 'primary' })} to={`/trips?period=${period}&entry=new`}><Plus size={17} aria-hidden="true" />Quick add trip</Link>}
+            {token && section?.path === '/' && <Link className={buttonClass()} to={`/expenses?period=${period}&entry=new`}><ReceiptText size={17} aria-hidden="true" />Add expense</Link>}
             {section && 'period' in section && (
               <PeriodPicker period={period} onChange={(value) => {
                 const next = new URLSearchParams(params);

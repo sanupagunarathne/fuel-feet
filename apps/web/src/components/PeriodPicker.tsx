@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CalendarDays, ChevronDown, X } from 'lucide-react';
+import { CalendarDays, ChevronDown, X, Check } from 'lucide-react';
 import { currentPeriod, isPeriod, periodLabel } from '../lib/period';
 import { Modal } from './Modal';
 import { Button } from './ui';
@@ -39,8 +39,8 @@ export function PeriodPicker({ period, onChange }: { period: string; onChange: (
             </select>
           </label>
           <div className="mt-6 flex justify-end gap-2">
-            <Button onClick={() => setOpen(false)}>Cancel</Button>
-            <Button type="submit" variant="primary">Apply period</Button>
+            <Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
+            <Button type="submit" variant="primary" icon={Check}>Apply period</Button>
           </div>
         </form>
       </Modal>

@@ -1,5 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
+import { RotateCw } from 'lucide-react';
 import { healthResponseSchema } from '@fuel-feet/shared';
+import { Button } from './ui';
 
 const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/$/, '');
 
@@ -25,9 +27,7 @@ export function ConnectionStatus() {
         <span>{pending ? 'Checking connection…' : unavailable ? 'Connection unavailable' : 'Connected'}</span>
       </span>
       {health.isError && (
-        <button className="text-link min-h-11 px-2" disabled={pending} onClick={() => void health.refetch()} type="button">
-          Retry
-        </button>
+        <Button size="sm" variant="ghost" icon={RotateCw} disabled={pending} onClick={() => void health.refetch()}>Retry</Button>
       )}
     </div>
   );

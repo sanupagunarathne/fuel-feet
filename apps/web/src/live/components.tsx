@@ -1,7 +1,8 @@
 import { useId, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { UseQueryResult } from '@tanstack/react-query';
-import { X } from 'lucide-react';
+import { Calculator, Check, RotateCw, UsersRound, X } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { Modal } from '../components/Modal';
 import { Button, Feedback } from '../components/ui';
 import { message } from './client';
@@ -10,7 +11,7 @@ import type { Field } from './fields';
 export function QueryResult<T>({ query, children }: { query: UseQueryResult<T>; children: (data: T) => ReactNode }) {
   if (query.isPending) return <Feedback kind="loading" title="Loading records" />;
   if (query.isError) return <Feedback kind="error" title="Could not load records" description={message(query.error)}
-    action={<Button onClick={() => void query.refetch()}>Retry</Button>} />;
+    action={<Button size="sm" icon={RotateCw} onClick={() => void query.refetch()}>Retry</Button>} />;
   return children(query.data);
 }
 
@@ -50,9 +51,11 @@ export function Fields({ fields, values, onChange, disabled }: {
   </fieldset>;
 }
 
-export function EditorForm({ fields, initial, onSubmit, onClose, submitLabel = 'Save', children, onPreview, loadDefaults, autoDefaults }: {
+export function EditorForm({ fields, initial, onSubmit, onClose, submitLabel = 'Save', submitTone, submitIcon = Check, children, onPreview, loadDefaults, autoDefaults }: {
   fields: Field[]; initial: Record<string, string>; onSubmit: (values: Record<string, string>) => Promise<void>;
   onClose: () => void; submitLabel?: string;
+  /** Success for confirmations, danger for voids and removals. */
+  submitTone?: 'success' | 'danger'; submitIcon?: LucideIcon;
   onPreview?: (values: Record<string, string>) => Promise<ReactNode>;
   children?: ReactNode;
   autoDefaults?: boolean;
@@ -84,7 +87,7 @@ export function EditorForm({ fields, initial, onSubmit, onClose, submitLabel = '
         void run(async () => setValues({ ...next, ...await loadDefaults(next) }));
       }
     }} disabled={pending} />
-    {loadDefaults && <Button className="mt-3" disabled={pending} onClick={() => void run(async () => {
+    {loadDefaults && <Button className="mt-3" size="sm" icon={UsersRound} disabled={pending} onClick={() => void run(async () => {
       const defaults = await loadDefaults(values);
       setValues({ ...values, ...defaults });
       setPreview(null);
@@ -93,9 +96,10 @@ export function EditorForm({ fields, initial, onSubmit, onClose, submitLabel = '
     {preview && <div className="mt-4" role="status">{preview}</div>}
     {error && <p role="alert" className="mt-3 text-sm text-danger">{error}</p>}
     <div className="mt-5 flex flex-wrap justify-end gap-2">
-      <Button onClick={onClose} disabled={pending}>Cancel</Button>
-      {onPreview && <Button type="submit" value="preview" disabled={pending}>Review earnings</Button>}
-      <Button variant="primary" type="submit" disabled={pending || Boolean(onPreview && !preview)}>{pending ? 'Working…' : submitLabel}</Button>
+      <Button variant="ghost" onClick={onClose} disabled={pending}>Cancel</Button>
+      {onPreview && <Button type="submit" value="preview" icon={Calculator} disabled={pending}>Review earnings</Button>}
+      <Button variant="primary" tone={submitTone} icon={submitIcon} busy={pending} type="submit"
+        disabled={pending || Boolean(onPreview && !preview)}>{pending ? 'Working…' : submitLabel}</Button>
     </div>
   </form>;
 }
